@@ -121,7 +121,8 @@ window.addEventListener("DOMContentLoaded", (event) => {
                     .closest(".eb-parent-wrapper")
                     .querySelector(`.${wrapperid}`);
 
-                let filterValue = event.target.getAttribute("data-filter");
+                // Read from the <li>: with a filter icon, the click target can be the icon inside it.
+                let filterValue = item.getAttribute("data-filter");
                 // Only the "all" filter or a gallery filter class is accepted.
                 if (filterValue !== '*' && !/^\.eb-filter-img-[\w-]+$/.test(filterValue)) return;
                 // use matching filter function
@@ -146,11 +147,12 @@ window.addEventListener("DOMContentLoaded", (event) => {
         function radioButtonGroup(buttonGroup) {
             buttonGroup.addEventListener("click", function (event) {
                 // only work with buttons
-                if (!matchesSelector(event.target, "li")) {
+                const button = event.target.closest("li");
+                if (!button || !buttonGroup.contains(button)) {
                     return;
                 }
                 buttonGroup.querySelector(".is-checked").classList.remove("is-checked");
-                event.target.classList.add("is-checked");
+                button.classList.add("is-checked");
             });
         }
 

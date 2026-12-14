@@ -171,9 +171,6 @@ function Inspector(props) {
 				...filterItems
 			]
 		}
-		if (!defaultFilter) {
-			setAttributes({ defaultFilter: '*' })
-		}
 		setDefaultFilterOptions([...options])
 
 	}, [filterItems, enableFilterAll])
@@ -492,7 +489,7 @@ function Inspector(props) {
 														"Default Selected Filter",
 														"image-gallery-block"
 													)}
-													value={defaultFilter}
+													value={defaultFilter || '*'}
 													options={defaultFilterOptions}
 													onChange={(selected) =>
 														setAttributes({ defaultFilter: selected })

@@ -300,7 +300,10 @@ export default function Edit(props) {
 					setAttributes={setAttributes}
 				/>
 			)}
-			<>
+			<div {...blockProps}>
+				{/* Inside blockProps: on block API v2+ that element is the block's
+				    only wrapper, so a placeholder outside it would render outside
+				    the block and could not be clicked to select it. */}
 				{urls.length === 0 && (
 					<MediaPlaceholder
 						onSelect={(images) => setAttributes({ images })}
@@ -314,8 +317,6 @@ export default function Edit(props) {
 						}}
 					/>
 				)}
-			</>
-			<div {...blockProps}>
 				<Style {...props} />
 
 				{urls.length > 0 && (

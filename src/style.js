@@ -508,7 +508,7 @@ export default function Style(props) {
 			${captionWidthTab}
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
-			margin: calc(${TABimageGapRange}px / 2);
+			margin: calc(${TABimageGapRange ?? imageGapRange}px / 2);
             width: calc(100% / ${gridColumnsTab} - ${imageMasonryGapStyleTab}px);
 		}
 	`;
@@ -539,7 +539,7 @@ export default function Style(props) {
 			${captionWidthMobile}
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
-			margin: calc(${MOBimageGapRange}px / 2);
+			margin: calc(${MOBimageGapRange ?? TABimageGapRange ?? imageGapRange}px / 2);
             width: calc(100% / ${gridColumnsMobile} - ${imageMasonryGapStyleMobile}px);
 		}
 	`;

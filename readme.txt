@@ -1,6 +1,6 @@
 === Image Gallery Block ===
 Contributors: wpdevteam, re_enter_rupok, Asif2BD, rahat89, RahatSheikhLeon
-Tags: block, blocks, image, gallery, image gallery, image grid, lightbox, gutenberg, gutenberg blocks
+Tags: image gallery, gallery, lightbox, gutenberg, block
 Requires at least: 6.0
 Tested up to: 7.2
 Stable tag: 1.4.3

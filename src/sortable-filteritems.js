@@ -15,8 +15,8 @@ import {
 	SortableHandle,
 } from "react-sortable-hoc";
 import arrayMove from "array-move";
-import { IconPicker } from "wordpress-icon-picker";
-import "wordpress-icon-picker/dist/style.css";
+
+const { EBIconPicker } = window.EBImageGalleryControls;
 
 /**
  * Internal dependencies
@@ -101,7 +101,7 @@ const FilterItemIcon = ({ feature, position, onItemChange }) => {
 			/>
 
 			{iconType === "library" && (
-				<IconPicker
+				<EBIconPicker
 					value={feature.icon || ""}
 					onChange={(icon) => onItemChange(position, { icon })}
 					title={__("Icon", "image-gallery-block")}

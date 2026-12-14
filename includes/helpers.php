@@ -76,6 +76,8 @@ class Image_Gallery_Helper
             wp_localize_script('imagegallery-block-controls-util', 'EssentialBlocksLocalize', array(
                 'eb_wp_version' => (float) get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
+                // EBIconPicker drops Font Awesome (and blanks fa- values) unless this is set.
+                'fontAwesome'  => 'true',
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
@@ -92,6 +94,16 @@ class Image_Gallery_Helper
                 'image-gallery-block-controls-css',
                 IMAGEGALLERY_BLOCK_ADMIN_URL . '/dist/modules.css',
                 array(),
+                $controls_dependencies['version'],
+                'all'
+            );
+
+            // Icon picker styles (filter item icons). Plugin-prefixed handle so a sibling
+            // EB plugin's build can't take its place.
+            wp_enqueue_style(
+                'image-gallery-block-iconpicker-css',
+                IMAGEGALLERY_BLOCK_ADMIN_URL . 'dist/style-modules.css',
+                array('image-gallery-block-controls-css'),
                 $controls_dependencies['version'],
                 'all'
             );

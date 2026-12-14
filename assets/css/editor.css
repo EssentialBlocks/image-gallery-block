@@ -39,36 +39,3 @@
 	max-height: 48px;
 	margin-bottom: 8px;
 }
-
-/*
- * Icon picker: show icons only, without their names, in a compact grid.
- */
-.wip-iconpicker-popup .wip-icon-area {
-	gap: 4px;
-	margin-left: 0;
-}
-
-.wip-iconpicker-popup .wip-icon-area .wip-icon-box {
-	width: calc((100% - 16px) / 5);
-	height: 48px;
-	border-radius: 4px;
-}
-
-.wip-iconpicker-popup .wip-icon-area .wip-icon-box .wip-icon-content {
-	top: 50%;
-	transform: translate(-50%, -50%);
-	height: auto;
-	padding: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.wip-iconpicker-popup .wip-icon-area .wip-icon-box .dashicon,
-.wip-iconpicker-popup .wip-icon-area .wip-icon-box i {
-	margin: 0;
-}
-
-.wip-iconpicker-popup .wip-icon-area .wip-icon-box .components-panel__row {
-	display: none !important;
-}

@@ -6,7 +6,8 @@
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"start": "wp-scripts start",
-		"build": "wp-scripts build",
+		"build": "wp-scripts build && npm run build:controls",
+		"build:controls": "cd controls && ./node_modules/.bin/wp-scripts build --config ../config/modules.webpack.config.js",
 		"packages-update": "wp-scripts packages-update"
 	},
 	"devDependencies": {

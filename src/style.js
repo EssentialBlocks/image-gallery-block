@@ -509,7 +509,7 @@ export default function Style(props) {
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
 			margin: calc(${TABimageGapRange ?? imageGapRange}px / 2);
-            width: calc(100% / ${gridColumnsTab} - ${imageMasonryGapStyleTab}px);
+            width: calc(100% / ${gridColumnsTab || gridColumnsDesktop} - ${imageMasonryGapStyleTab || imageMasonryGapStyleDesktop}px);
 		}
 	`;
 
@@ -540,7 +540,7 @@ export default function Style(props) {
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
 			margin: calc(${MOBimageGapRange ?? TABimageGapRange ?? imageGapRange}px / 2);
-            width: calc(100% / ${gridColumnsMobile} - ${imageMasonryGapStyleMobile}px);
+            width: calc(100% / ${gridColumnsMobile || gridColumnsTab || gridColumnsDesktop} - ${imageMasonryGapStyleMobile || imageMasonryGapStyleTab || imageMasonryGapStyleDesktop}px);
 		}
 	`;
 

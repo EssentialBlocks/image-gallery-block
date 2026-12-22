@@ -94,7 +94,7 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
-= 1.4.4 - 17/12/2026 =
+= 1.4.4 - 22/12/2026 =
 * Added: Optional icons for filter items
 * Added: Separate lightbox group for each gallery
 * Fixed: Gallery filter in editor

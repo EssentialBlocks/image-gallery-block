@@ -73,17 +73,44 @@ class Image_Gallery_Helper
                 true
             );
 
-            wp_localize_script('imagegallery-block-controls-util', 'EssentialBlocksLocalize', array(
+            /*
+             * `ImageGalleryBlockLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * wp_localize_script() prints a plain global `var`. Every Essential
+             * Blocks plugin printed the same name, so the last one printed replaced
+             * everyone else's data, and the controls bundles read it lazily, long
+             * after every `-js-extra` block has run. The build rebinds the bundle's
+             * free `EssentialBlocksLocalize` / `eb_conditional_localize` references
+             * onto `ImageGalleryBlockLocalize` / `ImageGalleryBlockConditionalLocalize`
+             * (config/localize.js, config/modules.webpack.config.js); keep the
+             * names in sync.
+             */
+            wp_localize_script('imagegallery-block-controls-util', 'ImageGalleryBlockLocalize', array(
                 'eb_wp_version' => (float) get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
+                // EBIconPicker drops Font Awesome (and blanks fa- values) unless this is set.
+                'fontAwesome'  => 'true',
+                // StyleComponent builds the editor media queries from this; without
+                // it they become `max-width: undefinedpx` and the browser drops every
+                // tablet and mobile rule.
+                'responsiveBreakpoints' => self::get_responsive_breakpoints(),
+                // The controls bundle and the inserter preview (src/example.js) build
+                // image paths from this.
+                'eb_plugins_url'        => IMAGEGALLERY_BLOCK_ADMIN_URL,
+                // typography-control-v2 hides the Google font list only on "false".
+                'googleFont'            => 'true',
+                // ebConditionalRegisterBlockType() destructures `all_blocks` and
+                // supportPanel indexes `all_blocks_default`; both must be objects.
+                'all_blocks'            => (object) array(),
+                'all_blocks_default'    => (object) array(),
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
-                wp_localize_script('imagegallery-block-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('imagegallery-block-controls-util', 'ImageGalleryBlockConditionalLocalize', array(
                     'editor_type' => 'edit-post'
                 ));
             } else if ($pagenow == 'site-editor.php' || $pagenow == 'themes.php') {
-                wp_localize_script('imagegallery-block-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('imagegallery-block-controls-util', 'ImageGalleryBlockConditionalLocalize', array(
                     'editor_type' => 'edit-site'
                 ));
             }
@@ -95,8 +122,60 @@ class Image_Gallery_Helper
                 $controls_dependencies['version'],
                 'all'
             );
+
+            // Icon picker styles (filter item icons). Plugin-prefixed handle so a sibling
+            // EB plugin's build can't take its place.
+            wp_enqueue_style(
+                'image-gallery-block-iconpicker-css',
+                IMAGEGALLERY_BLOCK_ADMIN_URL . 'dist/style-modules.css',
+                array('image-gallery-block-controls-css'),
+                $controls_dependencies['version'],
+                'all'
+            );
         }
     }
+
+    /**
+     * Responsive breakpoints handed to the editor controls.
+     *
+     * Defaults match the values the frontend style handler generates against
+     * (lib/style-handler/style-handler.php: tablet 1024, mobile 767), so the
+     * editor preview and the frontend stay in agreement. If Essential Blocks is
+     * active and the user has customised its breakpoints, honour that instead.
+     *
+     * @return array{tablet:int,mobile:int}
+     */
+    public static function get_responsive_breakpoints()
+    {
+        $breakpoints = array(
+            'tablet' => 1024,
+            'mobile' => 767,
+        );
+
+        $eb_settings = get_option('eb_settings', array());
+        if (empty($eb_settings['responsiveBreakpoints'])) {
+            return $breakpoints;
+        }
+
+        $saved = $eb_settings['responsiveBreakpoints'];
+        if (is_string($saved)) {
+            $saved = json_decode($saved, true);
+        }
+        if (!is_array($saved)) {
+            return $breakpoints;
+        }
+
+        // Validate before casting: absint() would turn a negative width into a
+        // positive one, so -5 must be rejected outright rather than become 5.
+        foreach (array('tablet', 'mobile') as $device) {
+            if (isset($saved[$device]) && is_numeric($saved[$device]) && (int) $saved[$device] > 0) {
+                $breakpoints[$device] = (int) $saved[$device];
+            }
+        }
+
+        return $breakpoints;
+    }
+
     /**
      * Kept for backward compatibility.
      *

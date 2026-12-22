@@ -1,4 +1,43 @@
+/**
+ * Saved markup gives every gallery the same lightbox group ("gallery"), so all
+ * galleries on a page open as one slideshow. Give each gallery its own group,
+ * named after its block id, at runtime so saved markup stays unchanged.
+ */
+const separateLightboxGroups = () => {
+    const renamed = [];
+
+    document.querySelectorAll(".eb-gallery-img-wrapper").forEach((gallery, index) => {
+        const links = gallery.querySelectorAll('a[data-fslightbox="gallery"]');
+        if (links.length === 0) return;
+
+        const group = gallery.getAttribute("data-id") || `eb-image-gallery-${index}`;
+        links.forEach((link) => link.setAttribute("data-fslightbox", group));
+        renamed.push(group);
+    });
+
+    if (renamed.length === 0) return;
+
+    // fslightbox 3.x
+    if (typeof window.refreshFsLightbox === "function") {
+        window.refreshFsLightbox();
+        return;
+    }
+
+    // Bundled fslightbox 1.x: its click handlers read the group at click time,
+    // so each new group only needs an instance.
+    if (typeof window.fsLightboxClass === "function" && window.fsLightboxInstances) {
+        renamed.forEach((group) => {
+            if (window.fsLightboxInstances[group]) return;
+            const lightbox = new window.fsLightboxClass();
+            lightbox.data.name = group;
+            window.fsLightboxInstances[group] = lightbox;
+        });
+    }
+};
+
 window.addEventListener("DOMContentLoaded", (event) => {
+    separateLightboxGroups();
+
     const imageGalleries = document.querySelectorAll(
         `.eb-gallery-img-wrapper.eb-filterable-img-gallery, .eb-gallery-img-wrapper.enable-isotope`
     );
@@ -82,7 +121,8 @@ window.addEventListener("DOMContentLoaded", (event) => {
                     .closest(".eb-parent-wrapper")
                     .querySelector(`.${wrapperid}`);
 
-                let filterValue = event.target.getAttribute("data-filter");
+                // Read from the <li>: with a filter icon, the click target can be the icon inside it.
+                let filterValue = item.getAttribute("data-filter");
                 // Only the "all" filter or a gallery filter class is accepted.
                 if (filterValue !== '*' && !/^\.eb-filter-img-[\w-]+$/.test(filterValue)) return;
                 // use matching filter function
@@ -107,11 +147,12 @@ window.addEventListener("DOMContentLoaded", (event) => {
         function radioButtonGroup(buttonGroup) {
             buttonGroup.addEventListener("click", function (event) {
                 // only work with buttons
-                if (!matchesSelector(event.target, "li")) {
+                const button = event.target.closest("li");
+                if (!button || !buttonGroup.contains(button)) {
                     return;
                 }
                 buttonGroup.querySelector(".is-checked").classList.remove("is-checked");
-                event.target.classList.add("is-checked");
+                button.classList.add("is-checked");
             });
         }
 
@@ -131,9 +172,8 @@ window.addEventListener("DOMContentLoaded", (event) => {
                 element.classList.add('hidden');
             });
 
-            iso.arrange({ layoutMode: 'fitRows' });
-
-            // isotopInstance.isotope('layout');
+            // Keep the layout chosen at init (fitRows for grid, masonry otherwise).
+            isotopInstance.arrange();
 
             //when no more to load, hide show more button
             if (hiddenElems?.length == 0) {

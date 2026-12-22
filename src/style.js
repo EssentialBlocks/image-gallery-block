@@ -61,6 +61,10 @@ export default function Style(props) {
 		filterHoverBGColor,
 		filterActColor,
 		filterActBGColor,
+		enableFilterIcon,
+		filterIconPosition,
+		filterIconSize,
+		filterIconGap,
 		imageGapRange,
 		TABimageGapRange,
 		MOBimageGapRange,
@@ -504,8 +508,8 @@ export default function Style(props) {
 			${captionWidthTab}
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
-			margin: calc(${TABimageGapRange}px / 2);
-            width: calc(100% / ${gridColumnsTab} - ${imageMasonryGapStyleTab}px);
+			margin: calc(${TABimageGapRange ?? imageGapRange}px / 2);
+            width: calc(100% / ${gridColumnsTab || gridColumnsDesktop} - ${imageMasonryGapStyleTab || imageMasonryGapStyleDesktop}px);
 		}
 	`;
 
@@ -535,8 +539,8 @@ export default function Style(props) {
 			${captionWidthMobile}
 		}
         .eb-gallery-img-wrapper.${blockId}.enable-isotope .eb-gallery-img-content {
-			margin: calc(${MOBimageGapRange}px / 2);
-            width: calc(100% / ${gridColumnsMobile} - ${imageMasonryGapStyleMobile}px);
+			margin: calc(${MOBimageGapRange ?? TABimageGapRange ?? imageGapRange}px / 2);
+            width: calc(100% / ${gridColumnsMobile || gridColumnsTab || gridColumnsDesktop} - ${imageMasonryGapStyleMobile || imageMasonryGapStyleTab || imageMasonryGapStyleDesktop}px);
 		}
 	`;
 
@@ -561,7 +565,21 @@ export default function Style(props) {
 			color: ${filterActColor};
 			background-color: ${filterActBGColor};
 		}
+${enableFilterIcon ? `
+		.eb-parent-${blockId} .eb-img-gallery-filter-icon {
+			font-size: ${filterIconSize}px;
+			width: ${filterIconSize}px;
+			height: ${filterIconSize}px;
+		}
 
+		.eb-parent-${blockId} .eb-img-gallery-filter-icon.icon-left {
+			margin-right: ${filterIconGap}px;
+		}
+
+		.eb-parent-${blockId} .eb-img-gallery-filter-icon.icon-right {
+			margin-left: ${filterIconGap}px;
+		}
+` : ""}
 		.eb-gallery-img-wrapper.${blockId}.eb-filterable-img-gallery .eb-gallery-img-content {
 			margin: calc(${imageGapRange}px / 2);
             width: calc(99.99% / ${gridColumnsDesktop} - ${imageMasonryGapStyleDesktop}px);
